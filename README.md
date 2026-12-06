@@ -58,6 +58,10 @@ The mod steps aside, and `Read` opens the PDF as usual, when:
 - The OCR model is Italian. It reads other languages in the Latin alphabet too, less well.
 - The first PDF in a session loads PDFium (about 4.6 MB of WebAssembly), and the first OCR loads Tesseract and its model (about 4.5 MB): each takes a moment.
 
+## Try it
+
+`demo/Atto di esempio.pdf` is a sale deed with invented data: two pages of text, then a "scanned" land registry extract and a floor plan, both pictures. Ask Claude to read it: the text pages are converted at once, and the mod asks whether to transcribe the two scanned pages with OCR.
+
 ## Development
 
 ```

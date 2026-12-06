@@ -162,8 +162,8 @@ function readPage(p: Pdfium, doc: number, i: number): Page {
   const text = p.FPDFText_LoadPage(page)
   const count = p.FPDFText_CountChars(text)
   const buf = malloc((count + 1) * 2)
-  p.FPDFText_GetText(text, 0, count, buf)
-  const read = p.pdfium.UTF16ToString(buf)
+  // With no characters PDFium writes nothing, not even the terminator: the buffer would read as garbage.
+  const read = count > 0 && p.FPDFText_GetText(text, 0, count, buf) > 0 ? p.pdfium.UTF16ToString(buf) : ''
   let unmapped = 0
   for (let c = 0; c < count; c++) unmapped += p.FPDFText_HasUnicodeMapError(text, c) ? 1 : 0
   let drawings = 0
