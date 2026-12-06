@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { cacheName, isPdf, isReadable, MIN_TEXT, ocrQuestion, renderSize, toMarkdown } from '../hooks/logic'
+import { cacheName, isPdf, isReadable, MIN_TEXT, ocrQuestion, progress, renderSize, toMarkdown } from '../hooks/logic'
 
 test('only .pdf paths count', () => {
   expect(isPdf('/a/Atto di compravendita.PDF')).toBe(true)
@@ -44,4 +44,10 @@ test('pages render at 300 dpi, large ones capped in pixels', () => {
 test('the question says how many pages need OCR', () => {
   expect(ocrQuestion('a.pdf', 19, 19)).toContain('all 19 pages')
   expect(ocrQuestion('a.pdf', 10, 19)).toContain('10 of its 19 pages')
+})
+
+test('the progress bar fills with the pages done', () => {
+  expect(progress(1, 19)).toBe('▱▱▱▱▱▱▱▱▱▱ 1/19')
+  expect(progress(8, 19)).toBe('▰▰▰▰▱▱▱▱▱▱ 8/19')
+  expect(progress(1, 1)).toBe('▱▱▱▱▱▱▱▱▱▱ 1/1')
 })

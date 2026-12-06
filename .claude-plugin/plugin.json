@@ -1,6 +1,6 @@
 {
   "name": "pdf-to-md",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "When Claude reads a PDF, it reads Markdown text extracted locally with PDFium, and scanned pages transcribed by Tesseract OCR if you agree (both WebAssembly, bundled)",
   "license": "LicenseRef-MIT-Commons-Clause",
   "author": {

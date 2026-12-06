@@ -53,6 +53,12 @@ export function renderSize(width: number, height: number): { width: number; heig
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
 }
 
+/** The bar for page `page` (from 1) of `total` under way: it fills with the pages done, the number is the page's. */
+export function progress(page: number, total: number): string {
+  const full = Math.round(((page - 1) / total) * 10)
+  return `${'▰'.repeat(full)}${'▱'.repeat(10 - full)} ${page}/${total}`
+}
+
 /** The question asked before OCR. */
 export function ocrQuestion(name: string, unreadable: number, total: number): string {
   const pages = unreadable === total ? `all ${total} pages` : `${unreadable} of its ${total} pages`

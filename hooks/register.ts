@@ -1,5 +1,5 @@
 import type { EngineInterface, Register } from 'claude-code'
-import { cacheName, isPdf, isReadable, OCR_NO, OCR_YES, ocrQuestion, renderSize, toMarkdown } from './logic'
+import { cacheName, isPdf, isReadable, OCR_NO, OCR_YES, ocrQuestion, progress, renderSize, toMarkdown } from './logic'
 import { loadPdfium, type Pdfium } from './vendor/pdfium.js'
 import { loadTesseract, type OcrEngine } from './vendor/tesseract.js'
 
@@ -113,7 +113,7 @@ async function transcribe($: EngineInterface, pdf: Pdf, bytes: Uint8Array, pages
     const todo = pages.flatMap((page, i) => (page.isReadable ? [] : [i]))
     $.ui.toast(`OCR of ${pdf.name} started: ${todo.length} ${todo.length === 1 ? 'page' : 'pages'}, progress under the prompt`, { timeoutMs: NOTICE_MS })
     for (const [n, i] of todo.entries()) {
-      $.ui.status(`pdf-to-md: OCR of ${pdf.name}, page ${n + 1} of ${todo.length}`)
+      $.ui.status(`pdf-to-md: OCR of ${pdf.name} ${progress(n + 1, todo.length)}`)
       await $.clock.sleep(0) // yield between pages
       texts[i] = withDocument(p, bytes, doc => ocrPage(p, ocr, doc, i)) ?? ''
       done.add(i)
