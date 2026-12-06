@@ -1,7 +1,7 @@
 {
   "name": "pdf-to-md",
-  "version": "0.1.1",
-  "description": "When Claude reads a PDF, it reads Markdown text extracted locally with PDFium (WebAssembly, bundled) instead",
+  "version": "0.2.0",
+  "description": "When Claude reads a PDF, it reads Markdown text extracted locally with PDFium, and scanned pages transcribed by Tesseract OCR if you agree (both WebAssembly, bundled)",
   "license": "MIT",
   "author": {
     "name": "shaasa"

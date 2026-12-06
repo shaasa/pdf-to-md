@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { cacheName, isPdf, isReadable, MIN_TEXT, toMarkdown } from '../hooks/logic'
+import { cacheName, isPdf, isReadable, MIN_TEXT, ocrQuestion, renderSize, toMarkdown } from '../hooks/logic'
 
 test('only .pdf paths count', () => {
   expect(isPdf('/a/Atto di compravendita.PDF')).toBe(true)
@@ -23,8 +23,25 @@ test('the cache name follows the file version', () => {
 
 test('a page is readable unless its text is unmapped, or it is a picture', () => {
   const text = 'Repertorio numero, raccolta numero'
-  expect(isReadable({ chars: 100, unmapped: 5, text, objects: 3 })).toBe(true)
-  expect(isReadable({ chars: 100, unmapped: 85, text, objects: 3 })).toBe(false)
-  expect(isReadable({ chars: 1, unmapped: 0, text: ' ', objects: 1 })).toBe(false)
-  expect(isReadable({ chars: 0, unmapped: 0, text: '', objects: 0 })).toBe(true)
+  expect(isReadable({ chars: 100, unmapped: 5, text, drawings: 3 })).toBe(true)
+  expect(isReadable({ chars: 100, unmapped: 85, text, drawings: 3 })).toBe(false)
+  expect(isReadable({ chars: 1, unmapped: 0, text: ' ', drawings: 1 })).toBe(false)
+  expect(isReadable({ chars: 0, unmapped: 0, text: '', drawings: 0 })).toBe(true)
+})
+
+test('pages read by OCR are marked', () => {
+  const page = 'x'.repeat(MIN_TEXT)
+  expect(toMarkdown('a.pdf', [page, 'scan'], new Set([1]))).toContain('## Page 2 (OCR)\n\nscan')
+  expect(cacheName('/d/a.pdf', 1, 1, 'ocr')).toMatch(/\.ocr\.md$/)
+})
+
+test('pages render at 300 dpi, large ones capped in pixels', () => {
+  expect(renderSize(595, 842)).toEqual({ width: 2479, height: 3508 })
+  const big = renderSize(2384, 3370) // A0
+  expect(big.width * big.height).toBeLessThanOrEqual(9_000_100)
+})
+
+test('the question says how many pages need OCR', () => {
+  expect(ocrQuestion('a.pdf', 19, 19)).toContain('all 19 pages')
+  expect(ocrQuestion('a.pdf', 10, 19)).toContain('10 of its 19 pages')
 })
