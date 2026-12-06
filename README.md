@@ -41,6 +41,24 @@ For such a PDF the mod asks first, once per file and session: transcribe those p
 
 Images (PNG, JPEG) are left to Claude, which reads them better than OCR would.
 
+## How many tokens it saves
+
+Tokens added to the conversation by one read of the document, with and without the mod:
+
+| Document | PDF as it is | Markdown | Saved |
+| --- | ---: | ---: | ---: |
+| 2 scanned pages with little text | 3,454 | 590 | 83% |
+| `demo/Atto di esempio.pdf`: 2 pages of text, 2 scanned | 7,627 | 1,744 | 77% |
+| A real deed, 19 pages of OCR | about 24,490* | 16,585 | about 32% |
+
+\* Measured on a 19-page A4 test scan standing in for the deed's original PDF.
+
+- **The less text on a page, the more you save.** A scanned page costs about 1,300–1,700 tokens as it is, however much it holds; its Markdown grows with the text.
+- **Dense scans can cost more as Markdown**: from roughly 2,500–3,000 characters a page, by estimate from these figures.
+- Extraction and OCR run on your machine and use no tokens. The mod's short messages when OCR starts and ends are not counted above.
+
+Measured on 6 December 2026 with Claude Code 2.1.337 and Claude Opus 5.5, one read each. The Markdown was made by the mod beforehand.
+
 ## When Claude gets the PDF itself
 
 The mod steps aside, and `Read` opens the PDF as usual, when:
