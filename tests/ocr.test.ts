@@ -10,6 +10,11 @@ test('a scanned PDF, accepted, is transcribed by OCR and the model is told where
   answer(on, OCR_YES)
   const clock = mock.clock(on)
   const told: string[] = []
+  const status: (string | undefined)[] = []
+  on('ui.status', (_, e) => {
+    status.push(e.text)
+    return { value: undefined }
+  })
   on('prompt.submit', (_, e) => {
     told.push(e.text)
     return { text: e.text }
@@ -26,6 +31,9 @@ test('a scanned PDF, accepted, is transcribed by OCR and the model is told where
   const md = files[told[0]!.match(/at (\S+\.ocr\.md)/)![1]!]!
   expect(md).toContain('## Page 2 (OCR)')
   expect(md).toContain('HELL')
+  expect(status.at(-1)).toBe('pdf-to-md: OCR of annex.pdf done, 1 page')
+  await clock.advance(20_000)
+  expect(status.at(-1)).toBe(undefined)
 
   await $.tool.call({ tool: 'Read', file_path: '/w/annex.pdf' })
   await $.tool.call({ tool: 'Read', file_path: '/w/annex.pdf', pages: '2' })

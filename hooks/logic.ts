@@ -36,10 +36,13 @@ export function toMarkdown(name: string, pages: readonly string[], ocr: Readonly
   return `# ${name}\n\n${body.join('\n\n')}\n`
 }
 
-/** A file name for the cached Markdown: changes when the PDF's path, size or date does. */
+/** Raised when the Markdown a version writes changes, so files cached by an older version are not reused. */
+const CACHE_FORMAT = 2
+
+/** A file name for the cached Markdown: changes when the PDF's path, size or date does, or the cache format. */
 export function cacheName(path: string, size: number, mtimeMs: number, kind: 'text' | 'ocr' = 'text'): string {
   let h = 0x811c9dc5
-  for (const c of `${path}\0${size}\0${mtimeMs}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0
+  for (const c of `${CACHE_FORMAT}\0${path}\0${size}\0${mtimeMs}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0
   const base = path.split('/').pop()!.replace(/\.pdf$/i, '').replace(/[^\w.-]+/g, '_').slice(0, 60)
   return `${base}-${h.toString(16)}${kind === 'ocr' ? '.ocr' : ''}.md`
 }

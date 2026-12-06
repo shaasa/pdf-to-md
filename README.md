@@ -36,7 +36,7 @@ A page's text cannot be trusted when:
 For such a PDF the mod asks first, once per file and session: transcribe those pages with OCR, which may be inaccurate and can take a few minutes, or send the PDF as it is.
 
 - **Send the PDF as it is**: `Read` opens the PDF, as without the mod, and the question is not asked again for that file in the session.
-- **Transcribe with OCR**: Claude is told the transcription is under way, and it runs in the background with no time limit. The status line shows the page it is on. PDFium renders each of those pages at 300 dpi, capped at 9 million pixels for large-format pages, and [Tesseract](https://github.com/tesseract-ocr/tesseract) (WebAssembly, shipped inside the mod, with its Italian model) reads it. Pages whose text was fine keep it. When it is done, a message gives Claude the Markdown's path; pages read by OCR are headed `## Page N (OCR)`.
+- **Transcribe with OCR**: Claude is told the transcription is under way, and it runs in the background with no time limit. A toast says it has started, and the status line under the prompt shows the page it is on, then for 20 seconds how it ended. PDFium renders each of those pages at 300 dpi, capped at 9 million pixels for large-format pages, and [Tesseract](https://github.com/tesseract-ocr/tesseract) (WebAssembly, shipped inside the mod, with its Italian model) reads it. Pages whose text was fine keep it. When it is done, a message gives Claude the Markdown's path; pages read by OCR are headed `## Page N (OCR)`.
 - Once transcribed, reading the PDF opens the Markdown. Reading it with `pages` opens the PDF itself, so Claude can still look at a plan, a stamp or a signature.
 
 Images (PNG, JPEG) are left to Claude, which reads them better than OCR would.
@@ -72,7 +72,9 @@ claude plugin test .
 
 ## Licenses
 
-The mod is MIT licensed (`LICENSE`). It bundles PDFium as built by [EmbedPDF](https://github.com/embedpdf/embed-pdf-viewer) (`@embedpdf/pdfium` 2.15.1): `hooks/vendor/pdfium.wasm` and its glue `hooks/vendor/pdfium.js`, under `hooks/vendor/LICENSE.embedpdf` (MIT) and `hooks/vendor/LICENSE.pdfium` (PDFium's BSD-style license). The glue has four small changes for the mod's environment, each marked `pdf-to-md`: no `import.meta.url`, no CDN address, no UTF-16 `TextDecoder`, and a `loadPdfium` loader that compiles the bundled wasm.
+[MIT with the Commons Clause](LICENSE): use it, at work too, change it and share it, but do not sell it. Versions up to 0.2.1 stay under plain MIT. The bundled third-party parts below keep their own licenses.
+
+The mod bundles PDFium as built by [EmbedPDF](https://github.com/embedpdf/embed-pdf-viewer) (`@embedpdf/pdfium` 2.15.1): `hooks/vendor/pdfium.wasm` and its glue `hooks/vendor/pdfium.js`, under `hooks/vendor/LICENSE.embedpdf` (MIT) and `hooks/vendor/LICENSE.pdfium` (PDFium's BSD-style license). The glue has four small changes for the mod's environment, each marked `pdf-to-md`: no `import.meta.url`, no CDN address, no UTF-16 `TextDecoder`, and a `loadPdfium` loader that compiles the bundled wasm.
 
 For OCR it bundles [tesseract-wasm](https://github.com/robertknight/tesseract-wasm) 0.11.0 (`hooks/vendor/tesseract-core.wasm` and its glue `hooks/vendor/tesseract.js`, BSD-2-Clause, `hooks/vendor/LICENSE.tesseract-wasm`) and the Italian model from tessdata_fast (`hooks/vendor/ita.traineddata`, Apache-2.0).
 

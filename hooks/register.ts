@@ -5,6 +5,7 @@ import { loadTesseract, type OcrEngine } from './vendor/tesseract.js'
 
 const CHUNK = 3 * 1024 * 1024 // $.fs.read answers at most 4 MiB, and bytes come as base64: 4/3 as long
 const MAX_BYTES = 64 * 1024 * 1024
+const NOTICE_MS = 20_000 // how long OCR notices stay: a short OCR ends before anyone can read its progress
 
 // Loaded on the first PDF, not at start. Module variables: a reload starts them over, which only costs a reload.
 let pdfium: Promise<Pdfium> | undefined
@@ -103,12 +104,14 @@ async function analyse($: EngineInterface, bytes: Uint8Array): Promise<Page[] | 
 
 /** Transcribes the unreadable pages with OCR, out of the Read call, then tells the model where the text is. */
 async function transcribe($: EngineInterface, pdf: Pdf, bytes: Uint8Array, pages: Page[]): Promise<void> {
+  let outcome = 'failed'
   try {
     const p = await (pdfium ??= loadPdfium($))
     const ocr = await (tesseract ??= loadOcr($))
     const done = new Set<number>()
     const texts = pages.map(page => page.text)
     const todo = pages.flatMap((page, i) => (page.isReadable ? [] : [i]))
+    $.ui.toast(`OCR of ${pdf.name} started: ${todo.length} ${todo.length === 1 ? 'page' : 'pages'}, progress under the prompt`, { timeoutMs: NOTICE_MS })
     for (const [n, i] of todo.entries()) {
       $.ui.status(`pdf-to-md: OCR of ${pdf.name}, page ${n + 1} of ${todo.length}`)
       await $.clock.sleep(0) // yield between pages
@@ -118,6 +121,7 @@ async function transcribe($: EngineInterface, pdf: Pdf, bytes: Uint8Array, pages
     const md = toMarkdown(pdf.name, texts, done)
     if (md === undefined) throw new Error('no text found')
     await $.fs.write(pdf.ocr, md)
+    outcome = `done, ${todo.length} ${todo.length === 1 ? 'page' : 'pages'}`
     await $.prompt.submit({
       text: `pdf-to-md: the OCR transcription of ${pdf.path} is ready at ${pdf.ocr}. Read it in place of the PDF. Pages marked (OCR) were recognised from images and may hold errors; to see one as it is, read the PDF with \`pages\`.`,
       wait: false,
@@ -131,7 +135,11 @@ async function transcribe($: EngineInterface, pdf: Pdf, bytes: Uint8Array, pages
     })
   } finally {
     running.delete(pdf.path)
-    $.ui.status(undefined)
+    // The outcome stays a while; another OCR's progress is left alone.
+    if (running.size === 0) $.ui.status(`pdf-to-md: OCR of ${pdf.name} ${outcome}`)
+    $.clock.after(NOTICE_MS, () => {
+      if (running.size === 0) $.ui.status(undefined)
+    })
   }
 }
 
