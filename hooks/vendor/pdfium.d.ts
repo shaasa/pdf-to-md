@@ -12,9 +12,11 @@ export type Pdfium = {
   FPDF_GetPageCount: (doc: number) => number
   FPDF_LoadPage: (doc: number, index: number) => number
   FPDF_ClosePage: (page: number) => void
+  FPDFPage_CountObjects: (page: number) => number
   FPDFText_LoadPage: (page: number) => number
   FPDFText_ClosePage: (text: number) => void
   FPDFText_CountChars: (text: number) => number
+  FPDFText_HasUnicodeMapError: (text: number, index: number) => number
   FPDFText_GetText: (text: number, start: number, count: number, out: number) => number
 }
 

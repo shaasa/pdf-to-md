@@ -1,5 +1,5 @@
 import type { EngineInterface, Register } from 'claude-code'
-import { cacheName, isPdf, toMarkdown } from './logic'
+import { cacheName, isPdf, isReadable, toMarkdown } from './logic'
 import { loadPdfium, type Pdfium } from './vendor/pdfium.js'
 
 const CHUNK = 4 * 1024 * 1024 // $.fs.read answers at most 4 MiB
@@ -39,7 +39,7 @@ async function convert($: EngineInterface, path: string): Promise<string | undef
   return out
 }
 
-/** Each page's text, or undefined for a file PDFium cannot open (damaged, or locked by a password). */
+/** Each page's text, or undefined for a file PDFium cannot open (damaged, locked) or a page it cannot read well. */
 function extract(p: Pdfium, bytes: Uint8Array): string[] | undefined {
   const { malloc, free } = p.pdfium.wasmExports
   const ptr = malloc(bytes.length)
@@ -57,10 +57,15 @@ function extract(p: Pdfium, bytes: Uint8Array): string[] | undefined {
       const count = p.FPDFText_CountChars(text)
       const buf = malloc((count + 1) * 2)
       p.FPDFText_GetText(text, 0, count, buf)
-      pages.push(p.pdfium.UTF16ToString(buf))
+      const read = p.pdfium.UTF16ToString(buf)
+      let unmapped = 0
+      for (let c = 0; c < count; c++) unmapped += p.FPDFText_HasUnicodeMapError(text, c) ? 1 : 0
+      const objects = p.FPDFPage_CountObjects(page)
       free(buf)
       p.FPDFText_ClosePage(text)
       p.FPDF_ClosePage(page)
+      if (!isReadable({ chars: count, unmapped, text: read, objects })) return undefined
+      pages.push(read)
     }
     return pages
   } finally {

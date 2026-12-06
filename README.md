@@ -32,6 +32,8 @@ In the desktop app, where `/plugin` does not run: click + next to the prompt box
 The mod steps aside, and `Read` opens the PDF as usual, when:
 
 - the PDF holds almost no text (fewer than 100 non-blank characters), which is the case for scans: PDFium does no OCR;
+- a page draws something but holds next to no text: a scanned page or a picture, say an annex to a contract;
+- PDFium flags over a tenth of a page's characters as having no Unicode mapping: the PDF's fonts give no way back to the letters, and the text would come out as gibberish;
 - PDFium cannot open it (damaged, or locked by a password);
 - it is larger than 64 MB, or extraction takes over 20 seconds.
 

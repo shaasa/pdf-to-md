@@ -2,12 +2,12 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 /** A minimal PDF with one line of Helvetica text per page. */
-function pdf(pages: readonly string[]): string {
+function pdf(pages: readonly string[], drawing = ''): string {
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>']
   objs.push(`<< /Type /Pages /Kids [${pages.map((_, i) => `${4 + i * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`)
   objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
   pages.forEach((t, i) => {
-    const s = `BT /F1 12 Tf 72 720 Td (${t}) Tj ET`
+    const s = t ? `BT /F1 12 Tf 72 720 Td (${t}) Tj ET` : drawing
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`)
     objs.push(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`)
   })
@@ -70,4 +70,11 @@ test('a damaged PDF is read as it is', async ($, on) => {
   await $.tool.call({ tool: 'Read', file_path: '/w/broken.pdf' })
 
   expect(read).toEqual(['/w/broken.pdf'])
+})
+
+test('a PDF with a page of pictures alone is read as it is', async ($, on) => {
+  const read = world(on, { '/w/annex.pdf': pdf([`${LINE} ${LINE}`, ''], '0 0 300 300 re f') })
+  await $.tool.call({ tool: 'Read', file_path: '/w/annex.pdf' })
+
+  expect(read).toEqual(['/w/annex.pdf'])
 })

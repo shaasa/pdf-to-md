@@ -1,6 +1,6 @@
 {
   "name": "pdf-to-md",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "When Claude reads a PDF, it reads Markdown text extracted locally with PDFium (WebAssembly, bundled) instead",
   "license": "MIT",
   "author": {

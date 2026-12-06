@@ -3,6 +3,16 @@
 /** Below this many non-blank characters a PDF counts as a scan: the model gets the PDF itself. */
 export const MIN_TEXT = 100
 
+/**
+ * Whether a page's extracted text can be trusted: false when PDFium flags over a tenth of its
+ * characters as having no Unicode mapping (the text comes out as gibberish), or when the page
+ * draws something but holds next to no text (a scan or a picture).
+ */
+export function isReadable(page: { chars: number; unmapped: number; text: string; objects: number }): boolean {
+  if (page.unmapped > page.chars / 10) return false
+  return page.objects === 0 || page.text.replace(/\s/g, '').length >= 20
+}
+
 export function isPdf(path: string): boolean {
   return /\.pdf$/i.test(path)
 }
