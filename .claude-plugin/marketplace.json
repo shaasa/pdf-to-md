@@ -1,0 +1,5 @@
+{
+  "name": "pdf-to-md",
+  "owner": { "name": "shaasa" },
+  "plugins": [{ "name": "pdf-to-md", "source": "./" }]
+}

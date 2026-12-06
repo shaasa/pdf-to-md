@@ -1,0 +1,10 @@
+{
+  "name": "pdf-to-md",
+  "version": "0.1.0",
+  "description": "When Claude reads a PDF, it reads Markdown text extracted locally with PDFium (WebAssembly, bundled) instead",
+  "license": "MIT",
+  "author": {
+    "name": "shaasa"
+  },
+  "repository": "https://github.com/shaasa/pdf-to-md"
+}
